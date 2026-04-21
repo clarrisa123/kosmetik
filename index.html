@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glow Beauty Store</title>
+
+<style>
+body {
+    margin:0;
+    font-family: 'Poppins', sans-serif;
+    background:#fdf2f7;
+}
+
+/* HEADER */
+header{
+    background: linear-gradient(45deg,#ff4da6,#ff80bf);
+    color:white;
+    padding:10px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.brand h2{
+    margin:0;
+}
+
+/* CART ICON */
+.cart-icon{
+    cursor:pointer;
+    font-size:18px;
+}
+
+/* CONTAINER */
+.container{padding:20px;}
+
+/* GRID */
+.categories{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+
+/* CARD */
+.category, .product{
+    background:white;
+    border-radius:12px;
+    padding:10px;
+    text-align:center;
+    box-shadow:0 3px 8px rgba(0,0,0,0.1);
+    transition:0.3s;
+    overflow:hidden;
+}
+
+.category:hover, .product:hover{
+    transform:translateY(-6px);
+}
+
+/* IMAGE */
+.img-box{
+    overflow:hidden;
+    border-radius:10px;
+}
+
+.img-box img{
+    width:100%;
+    height:150px;
+    object-fit:cover;
+    transition:0.4s;
+}
+
+.category:hover img,
+.product:hover img{
+    transform:scale(1.15);
+}
+
+/* PRODUK */
+.products{
+    display:none;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:15px;
+}
+
+/* BUTTON */
+button{
+    background:#ff4da6;
+    color:white;
+    border:none;
+    padding:6px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:5px;
+}
+
+button:hover{
+    background:#e60073;
+}
+
+/* CART */
+.cart{
+    position:fixed;
+    right:-380px;
+    top:0;
+    width:330px;
+    height:100%;
+    background:white;
+    box-shadow:-4px 0 20px rgba(0,0,0,0.2);
+    padding:15px;
+    transition:0.4s;
+    display:flex;
+    flex-direction:column;
+}
+
+.cart.active{right:0;}
+
+.cart-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.cart-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+    font-size:14px;
+    background:#fff0f6;
+    padding:8px;
+    border-radius:8px;
+}
+
+/* TOTAL AREA */
+.cart-footer{
+    margin-top:auto;
+    border-top:1px solid #ddd;
+    padding-top:10px;
+}
+
+/* CHECKOUT */
+.checkout{
+    display:none;
+    margin-top:10px;
+}
+
+.checkout input{
+    width:100%;
+    padding:7px;
+    margin:5px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+/* TOP BAR */
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+
+/* =========================
+   MOBILE RESPONSIVE
+========================= */
+@media (max-width: 768px){
+
+    .brand h2{font-size:18px;}
+    .cart-icon{font-size:16px;}
+    .container{padding:10px;}
+
+    .categories{
+        grid-template-columns:repeat(2,1fr);
+        gap:10px;
+    }
+
+    .products{
+        grid-template-columns:repeat(2,1fr);
+        gap:10px;
+    }
+
+    .category, .product{
+        padding:8px;
+    }
+
+    .img-box img{
+        height:120px;
+    }
+
+    h4{font-size:14px;}
+    p{font-size:13px;}
+
+    button{
+        font-size:12px;
+        padding:5px;
+    }
+
+    .cart{
+        width:100%;
+        right:-100%;
+    }
+
+    .cart.active{
+        right:0;
+    }
+
+    .cart-item{
+        font-size:12px;
+        flex-direction:column;
+        align-items:flex-start;
+        gap:5px;
+    }
+
+    .checkout input{
+        font-size:13px;
+    }
+}
+
+/* HP kecil */
+@media (max-width: 480px){
+
+    .categories{grid-template-columns:1fr;}
+    .products{grid-template-columns:1fr;}
+
+    .img-box img{
+        height:150px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="brand">
+<h2>Pesona Cantik</h2>
+</div>
+
+<div class="cart-icon" onclick="toggleCart()">🛒 (<span id="cart-count">0</span>)</div>
+</header>
+
+<div class="container">
+
+<div id="categoryPage" class="categories"></div>
+
+<div class="top-bar" id="topBar" style="display:none;">
+<button onclick="showCategories()">⬅ Kembali</button>
+</div>
+
+<div id="productPage" class="products"></div>
+
+</div>
+
+<div class="cart" id="cart">
+<div class="cart-header">
+<h3>Keranjang</h3>
+<button onclick="toggleCart()">KELUAR</button>
+</div>
+
+<div id="cartItems"></div>
+
+<div class="cart-footer">
+<h4>Total: Rp <span id="total">0</span></h4>
+
+<button onclick="showCheckout()">Beli Sekarang</button>
+
+<div class="checkout" id="checkoutBox">
+<input type="text" id="nama" placeholder="Nama Lengkap">
+<input type="text" id="alamat" placeholder="Alamat Lengkap">
+<button onclick="checkout()">Checkout</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+const categories = [
+{name:"Lip Tint", img:"liptin.jpg"},
+{name:"Parfume", img:"parfume.jpg"},
+{name:"Sunscreen", img:"sunscreen.jpg"},
+{name:"Maskara", img:"maskara.jpg"},
+{name:"Blush On", img:"blush on.jpg"},
+{name:"Cushion", img:"cushion.jpg"}
+];
+
+const products = {
+"Lip Tint": [
+{name:"Lip Tint Pink", price:30000, img:"l1.jpeg"},
+{name:"Lip Tint Red", price:35000, img:"l2.jpeg"},
+{name:"Lip Tint Nude", price:32000, img:"l3.jpeg"},
+{name:"Lip Tint Glossy", price:40000, img:"l4.jpeg"},
+{name:"Lip Tint Matte", price:38000, img:"l5.jpeg"},
+{name:"Lip Tint Korean", price:45000, img:"l6.jpeg"},
+],
+
+"Parfume": [
+{name:"Parfume Rose", price:120000, img:"p1.jpeg"},
+{name:"Parfume Jasmine", price:130000, img:"p2.jpeg"},
+{name:"Parfume Lavender", price:140000, img:"p3.jpeg"},
+{name:"Parfume Vanilla", price:150000, img:"p4.jpeg"},
+{name:"Parfume Citrus", price:160000, img:"p5.jpeg"},
+{name:"Parfume Woods", price:170000, img:"p6.jpeg"},
+],
+
+"Sunscreen": [
+{name:"Sunscreen SPF 30", price:50000, img:"suns 1.jpeg"},
+{name:"Sunscreen SPF 50", price:60000, img:"suns 2.jpeg"}, 
+{name:"Sunscreen Gel", price:55000, img:"suns 3.jpeg"},
+{name:"Sunscreen Spray", price:70000, img:"suns 4.jpeg"},
+{name:"Sunscreen Tone Up", price:65000, img:"suns 5.jpeg"}, 
+{name:"Sunscreen Waterproof", price:75000, img:"suns 6.jpeg"},
+],
+
+"Maskara": [
+{name:"Maskara Volume", price:40000, img:"m1.jpeg"},
+{name:"Maskara Curl", price:45000, img:"m2.jpeg"},
+{name:"Maskara Waterproof", price:50000, img:"m3.jpeg"},
+{name:"Maskara Long Lash", price:55000, img:"m4.jpeg"},
+{name:"Maskara Natural", price:35000, img:"m5.jpeg"},
+{name:"Maskara Premium", price:60000, img:"m6.jpeg"},
+],
+
+"Blush On": [
+{name:"Blush Pink", price:30000, img:"b1.jpeg"},
+{name:"Blush Peach", price:32000, img:"b2.jpeg"},
+{name:"Blush Coral", price:35000, img:"b3.jpeg"},
+{name:"Blush Natural", price:40000, img:"b4.jpeg"},
+{name:"Blush Matte", price:38000, img:"b5.jpeg"},
+{name:"Blush Shimmer", price:45000, img:"b6.jpeg"},
+],
+
+"Cushion": [
+{name:"Cushion BB", price:60000, img:"c1.jpeg"},
+{name:"Cushion CC", price:70000, img:"c2.jpeg"},
+{name:"Cushion SPF", price:80000, img:"c3.jpeg"},
+{name:"Cushion Hydrating", price:75000, img:"c4.jpeg"},
+{name:"Cushion Brightening", price:85000, img:"c5.jpeg"},
+{name:"Cushion Premium", price:90000, img:"c6.jpeg"},
+]
+};
+
+let cart = {};
+
+const categoryPage = document.getElementById("categoryPage");
+const productPage = document.getElementById("productPage");
+
+function loadCategories(){
+    categoryPage.innerHTML="";
+    categories.forEach(cat=>{
+        categoryPage.innerHTML += `
+        <div class='category' onclick="openCategory('${cat.name}')">
+            <div class="img-box">
+                <img src="${cat.img}" onerror="this.src='default.jpg'">
+            </div>
+            <h4>${cat.name}</h4>
+        </div>`;
+    });
+}
+
+function openCategory(cat){
+    categoryPage.style.display="none";
+    productPage.style.display="grid";
+    document.getElementById("topBar").style.display="flex";
+
+    productPage.innerHTML="";
+    products[cat].forEach(p=>{
+        productPage.innerHTML += `
+        <div class='product'>
+            <div class="img-box">
+                <img src="${p.img}" onerror="this.src='default.jpg'">
+            </div>
+            <h4>${p.name}</h4>
+            <p>Rp ${p.price}</p>
+            <button onclick="addToCart('${p.name}',${p.price})">Tambah</button>
+        </div>`;
+    });
+}
+
+function showCategories(){
+    categoryPage.style.display="grid";
+    productPage.style.display="none";
+    document.getElementById("topBar").style.display="none";
+}
+
+function addToCart(name,price){
+    if(!cart[name]){
+        cart[name] = {qty:0,price:price};
+    }
+    cart[name].qty++;
+    updateCart();
+}
+
+function updateCart(){
+    const cartItems = document.getElementById("cartItems");
+    const totalEl = document.getElementById("total");
+    const countEl = document.getElementById("cart-count");
+
+    cartItems.innerHTML="";
+    let total=0;
+    let count=0;
+
+    for(let item in cart){
+        let data = cart[item];
+        total += data.qty * data.price;
+        count += data.qty;
+
+        cartItems.innerHTML += `
+        <div class='cart-item'>
+            <div>${item}</div>
+            <div>
+                <button onclick="changeQty('${item}',-1)">-</button>
+                ${data.qty}
+                <button onclick="changeQty('${item}',1)">+</button>
+            </div>
+        </div>`;
+    }
+
+    totalEl.innerText = total;
+    countEl.innerText = count;
+}
+
+function changeQty(name,change){
+    cart[name].qty += change;
+    if(cart[name].qty <=0){
+        delete cart[name];
+    }
+    updateCart();
+}
+
+function showCheckout(){
+    document.getElementById("checkoutBox").style.display="block";
+}
+
+function checkout(){
+    let nama = document.getElementById("nama").value;
+    let alamat = document.getElementById("alamat").value;
+
+    if(!nama || !alamat){
+        alert("Isi data dulu!");
+        return;
+    }
+
+    alert("Pesanan berhasil!\nNama: "+nama+"\nAlamat: "+alamat);
+
+    cart = {};
+    updateCart();
+    document.getElementById("checkoutBox").style.display="none";
+}
+
+function toggleCart(){
+    document.getElementById("cart").classList.toggle("active");
+}
+
+loadCategories();
+</script>
+
+</body>
+</html>
